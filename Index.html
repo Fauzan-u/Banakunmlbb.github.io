@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Panel Alif</title>
+    <style>
+        body {
+            background: #05050a;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #0f0f1e;
+            padding: 35px;
+            border-radius: 12px;
+            border: 2px solid #5d00ff;
+            box-shadow: 0 0 30px rgba(93, 0, 255, 0.5);
+            width: 350px;
+            text-align: center;
+        }
+
+        h2 { color: #a066ff; font-size: 18px; margin-bottom: 20px; text-transform: uppercase; }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #16162d;
+            border: 1px solid #5d00ff;
+            border-radius: 6px;
+            color: white;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #5d00ff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+
+        button:hover { background: #4500bd; transform: scale(1.02); }
+        button:disabled { background: #333; cursor: not-allowed; }
+
+        /* Animasi Mengetik Putih */
+        #loading-screen { display: none; }
+        .typing-text {
+            font-size: 14px;
+            color: #ffffff;
+            border-right: 2px solid #ffffff;
+            display: inline-block;
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink { 50% { border-color: transparent; } }
+
+        #panel-utama { display: none; }
+        
+        .result-box {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px dashed #a066ff;
+            background: rgba(160, 102, 255, 0.1);
+            display: none;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="login-box">
+    <h2>Selamat Datang di Panel Bot ML</h2>
+    <input type="text" id="user" placeholder="Username">
+    <input type="password" id="pass" placeholder="Password">
+    <button onclick="cekLogin()">MASUK KE SISTEM</button>
+</div>
+
+<div class="container" id="loading-screen">
+    <div class="typing-text" id="type-machine"></div>
+</div>
+
+<div class="container" id="panel-utama">
+    <h2 style="font-size: 15px;">Selamat datang di panel bot ml by Alif</h2>
+    <hr border="0" style="border-top: 1px solid #333; margin: 15px 0;">
+    
+    <div id="form-ban">
+        <input type="number" id="ml-id" placeholder="ID User Target">
+        <input type="number" id="ml-server" placeholder="ID Server">
+        
+        <select id="durasi-ban">
+            <option value="" disabled selected>-- Pilih Durasi Ban --</option>
+            <option value="PERMANEN">Ban Permanen</option>
+            <option value="100 HARI">Ban 100 Hari</option>
+            <option value="1 BULAN">Ban 1 Bulan</option>
+        </select>
+        
+        <button id="btn-eksekusi" onclick="eksekusi()">EKSEKUSI TARGET</button>
+    </div>
+
+    <div class="result-box" id="result-box">
+        <p style="color: #ff4d4d; font-weight: bold; margin: 0;">REPORT BERHASIL!</p>
+        <p id="detail-res" style="margin: 5px 0;"></p>
+        <button onclick="resetForm()" style="font-size: 10px; padding: 5px; margin-top: 10px; background: #333;">Eksekusi ID Lain</button>
+    </div>
+    
+    <p id="status-log" style="font-size: 12px; color: #a066ff; margin-top: 15px;"></p>
+</div>
+
+<script>
+    const loadingTexts = [
+        "Inisialisasi sistem...",
+        "Mengakses server Moonton...",
+        "Mendapatkan akses root...",
+        "Enkripsi data Alif selesai...",
+        "Akses Diterima!"
+    ];
+
+    function typeWriter(text, i, callback) {
+        if (i < text.length) {
+            document.getElementById("type-machine").innerHTML = text.substring(0, i + 1);
+            setTimeout(function() {
+                typeWriter(text, i + 1, callback)
+            }, 50);
+        } else if (typeof callback == 'function') {
+            setTimeout(callback, 800);
+        }
+    }
+
+    function runLoadingSequence(index) {
+        if (index < loadingTexts.length) {
+            typeWriter(loadingTexts[index], 0, function() {
+                runLoadingSequence(index + 1);
+            });
+        } else {
+            document.getElementById('loading-screen').style.display = 'none';
+            document.getElementById('panel-utama').style.display = 'block';
+        }
+    }
+
+    function cekLogin() {
+        const u = document.getElementById('user').value;
+        const p = document.getElementById('pass').value;
+
+        if (u === "Alif" && p === "free") {
+            document.getElementById('login-box').style.display = 'none';
+            document.getElementById('loading-screen').style.display = 'block';
+            runLoadingSequence(0);
+        } else {
+            alert("Username atau Password salah!");
+        }
+    }
+
+    function eksekusi() {
+        const id = document.getElementById('ml-id').value;
+        const server = document.getElementById('ml-server').value;
+        const durasi = document.getElementById('durasi-ban').value;
+        const log = document.getElementById('status-log');
+        const btn = document.getElementById('btn-eksekusi');
+        
+        if(!id || !server || !durasi) { 
+            alert("Lengkapi semua data dan pilih durasi!"); 
+            return; 
+        }
+
+        btn.disabled = true;
+        log.innerText = "Connecting to ID " + id + "...";
+        
+        setTimeout(() => {
+            log.innerText = "Mengirim paket " + durasi + "...";
+            setTimeout(() => {
+                log.innerText = "";
+                document.getElementById('form-ban').style.display = 'none';
+                document.getElementById('result-box').style.display = 'block';
+                document.getElementById('detail-res').innerText = "ID " + id + " (" + server + ") telah dijatuhi hukuman " + durasi + ".";
+                btn.disabled = false;
+            }, 3000);
+        }, 2000);
+    }
+
+    function resetForm() {
+        document.getElementById('form-ban').style.display = 'block';
+        document.getElementById('result-box').style.display = 'none';
+        document.getElementById('ml-id').value = "";
+        document.getElementById('ml-server').value = "";
+    }
+</script>
+
+</body>
+  </html>
